@@ -4,16 +4,8 @@
       android:allowBackup="false"
       android:label="Big Clock"
       android:theme="@android:style/Theme.Black.NoTitleBar">
-    <activity
-        android:name=".BigClockActivity"
-        android:exported="true"
-        android:launchMode="singleInstance"
-        android:screenOrientation="sensorLandscape"
-        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboardHidden|keyboard">
-      <intent-filter>
-        <action android:name="android.intent.action.MAIN" />
-        <category android:name="android.intent.category.LAUNCHER" />
-      </intent-filter>
-    </activity>
+    <!-- Activity генерируется из [Activity] атрибута BigClockActivity.cs (MainLauncher=true).
+         Ручной <activity> здесь намеренно удалён — иначе слияние даёт два LAUNCHER-интента:
+         .BigClockActivity (падает, класс не найден) + crc...BigClockActivity (рабочий). -->
   </application>
 </manifest>

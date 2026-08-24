@@ -183,17 +183,13 @@ public sealed class BigClockActivity : Activity
     {
         public WindowInsetsCompat? OnApplyWindowInsets(View? v, WindowInsetsCompat? insets)
         {
-            // Часы не заходят за вырез: применяем safe-padding от DisplayCutout
-            // (и системных баров, если вдруг видны) к root — clockText/colonText
-            // (1.0×1.0 контейнер) автоматически сжимаются, Maximize подбирает размер
-            // уже внутри безопасной зоны. Фон остаётся чёрным на весь экран.
-            if (v != null && insets != null)
-            {
-                var safe = insets.GetInsets(
-                    WindowInsetsCompat.Type.DisplayCutout()
-                    | WindowInsetsCompat.Type.SystemBars());
-                v.SetPadding(safe.Left, safe.Top, safe.Right, safe.Bottom);
-            }
+            // Цифры не заходят за вырез: применяем safe-отступы из insets.
+            // ShortEdges разрешает чёрному фону оставаться под вырезом,
+            // но контент (clockText/colonText) прижимается к безопасной зоне.
+            if (v == null || insets == null) return null;
+            var mask = WindowInsetsCompat.Type.SystemBars() | WindowInsetsCompat.Type.DisplayCutout();
+            var ins = insets.GetInsets(mask);
+            v.SetPadding(ins.Left, ins.Top, ins.Right, ins.Bottom);
             return WindowInsetsCompat.Consumed;
         }
     }

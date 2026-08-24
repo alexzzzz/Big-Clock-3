@@ -27,7 +27,7 @@
   - `TextPaint` с `88 88` (ширина `wHH + 0.5*wSpace + wMM`, высота `|ascent|+|descent|`) бинарным поиском `10..4000px` (22 итерации) находит максимальный `best`, где `w ≤ availW && h ≤ availH`.
   - `clockText.SetTextSize(Px, best)` и `colonText?.SetTextSize(Px, best)` синхронно.
   - Вызывается в `OnCreate` через `ViewTreeObserver.GlobalLayout` и `Post`, а также при изменениях конфигурации.
-- **Safe padding:** `BigClockActivity.cs:144` `InsetsListener` теперь устанавливает `SetPadding(0,0,0,0)` (ранее `max(SystemBars, DisplayCutout)`), что при `ShortEdges` и скрытых барах убирает искусственные поля и позволяет использовать `width/height 1.0` (`activity_big_clock.xml:24`).
+- **Safe padding:** `BigClockActivity.cs:180` `InsetsListener` устанавливает отступы из insets `max(SystemBars, DisplayCutout)` — чёрный фон остаётся под вырезом (`ShortEdges`), цифры прижаты к безопасной зоне и не заходят за вырез. Ранее было `SetPadding(0,0,0,0)` (максимальное заполнение, цифры могли зайти под вырез) — откат по требованию пользователя.
 
 ## Артефакты
 

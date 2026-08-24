@@ -19,9 +19,11 @@ public sealed class ClockTicker : Java.Lang.Object
     readonly Handler handler;
     readonly Action<string> log;
 
+    Java.Lang.IRunnable? alignRunnable;
     Java.Lang.IRunnable? colonRunnable;
     Java.Lang.IRunnable? minuteRunnable;
     BroadcastReceiver? timeReceiver;
+    Context? receiverContext;
     bool colonVisible = true;
     bool isRunning;
 
@@ -50,7 +52,7 @@ public sealed class ClockTicker : Java.Lang.Object
         var delayToNextSecond = 1000 - (now % 1000);
         log($"ClockTicker.Start delayToNextSecond={delayToNextSecond}ms");
 
-        handler.PostDelayed(() =>
+        alignRunnable = new Runnable(() =>
         {
             if (!isRunning) return;
             colonVisible = true;
@@ -65,7 +67,8 @@ public sealed class ClockTicker : Java.Lang.Object
             handler.PostDelayed(colonRunnable!, 500);
 
             ScheduleMinuteTick();
-        }, delayToNextSecond);
+        });
+        handler.PostDelayed(alignRunnable!, delayToNextSecond);
 
         RegisterReceivers(context);
     }
@@ -73,19 +76,24 @@ public sealed class ClockTicker : Java.Lang.Object
     public void Stop()
     {
         isRunning = false;
+        if (alignRunnable != null) handler.RemoveCallbacks(alignRunnable);
         if (colonRunnable != null) handler.RemoveCallbacks(colonRunnable);
         if (minuteRunnable != null) handler.RemoveCallbacks(minuteRunnable);
+        alignRunnable = null;
         colonRunnable = null;
         minuteRunnable = null;
+        UnregisterReceivers();
     }
 
     public void Release(Context context)
     {
         Stop();
+        // Stop уже снял receiver через сохранённый контекст; пробуем также с переданным на случай расхождения
         if (timeReceiver != null)
         {
             try { context.UnregisterReceiver(timeReceiver); } catch { /* уже снят */ }
             timeReceiver = null;
+            receiverContext = null;
         }
     }
 
@@ -137,13 +145,32 @@ public sealed class ClockTicker : Java.Lang.Object
 
     void RegisterReceivers(Context context)
     {
+        // Не допускаем утечку: снимаем предыдущий receiver перед новой регистрацией
+        UnregisterReceivers();
+
         var filter = new IntentFilter();
         filter.AddAction(Intent.ActionTimeChanged);
         filter.AddAction(Intent.ActionTimezoneChanged);
         filter.AddAction(Intent.ActionTimeTick);
 
         timeReceiver = new TimeChangeReceiver(this);
+        receiverContext = context;
         context.RegisterReceiver(timeReceiver, filter);
+    }
+
+    void UnregisterReceivers()
+    {
+        if (timeReceiver != null && receiverContext != null)
+        {
+            try { receiverContext.UnregisterReceiver(timeReceiver); } catch { /* уже снят */ }
+        }
+        else if (timeReceiver != null)
+        {
+            // fallback: пробуем снять без контекста
+            try { /* нет контекста — пропускаем */ } catch { }
+        }
+        timeReceiver = null;
+        receiverContext = null;
     }
 
     void Restart()
@@ -155,6 +182,14 @@ public sealed class ClockTicker : Java.Lang.Object
         handler.PostDelayed(() => { if (ctx != null) Start(ctx); }, 200);
     }
 
+    internal void HandleTimeTick()
+    {
+        // TIME_TICK — достаточно обновить ЧЧ:ММ без перезапуска colon-мигания
+        // Перезапуск colon каждые 60с давал заметный glitch и в связке с утечкой receiver ускорял мерцание
+        if (!isRunning) return;
+        UpdateClock();
+    }
+
     sealed class TimeChangeReceiver : BroadcastReceiver
     {
         readonly ClockTicker parent;
@@ -163,7 +198,11 @@ public sealed class ClockTicker : Java.Lang.Object
         {
             var action = intent?.Action;
             parent.log($"OnReceive {action}");
-            // Для TIME_TICK достаточно проверить, не отстало ли ЧЧ:ММ (Doze мог пропустить минуту)
+            if (action == Intent.ActionTimeTick)
+            {
+                parent.HandleTimeTick();
+                return;
+            }
             parent.Restart();
         }
     }

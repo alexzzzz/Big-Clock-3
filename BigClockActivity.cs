@@ -18,6 +18,8 @@ namespace BigClock;
     Theme = "@android:style/Theme.Black.NoTitleBar",
     MainLauncher = true,
     Exported = true,
+    Icon = "@mipmap/ic_launcher",
+    RoundIcon = "@mipmap/ic_launcher_round",
     LaunchMode = LaunchMode.SingleInstance,
     ScreenOrientation = ScreenOrientation.SensorLandscape,
     ConfigurationChanges = ConfigChanges.Orientation

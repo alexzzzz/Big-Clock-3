@@ -3,7 +3,9 @@
   <application
       android:allowBackup="false"
       android:label="Big Clock"
-      android:theme="@android:style/Theme.Black.NoTitleBar">
+      android:theme="@android:style/Theme.Black.NoTitleBar"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round">
     <!-- Activity генерируется из [Activity] атрибута BigClockActivity.cs (MainLauncher=true).
          Ручной <activity> здесь намеренно удалён — иначе слияние даёт два LAUNCHER-интента:
          .BigClockActivity (падает, класс не найден) + crc...BigClockActivity (рабочий). -->

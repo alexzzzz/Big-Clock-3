@@ -9,6 +9,10 @@
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <!-- Оптимизация размера: один ABI (arm64) для реальных устройств + полный trim -->
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <TrimMode>full</TrimMode>
+    <PublishTrimmed>true</PublishTrimmed>
   </PropertyGroup>
 
   <ItemGroup>
